@@ -3,19 +3,20 @@ package main
 import (
 	_ "embed"
 	"fmt"
-	"strings"
+	"math"
 	"strconv"
+	"strings"
 )
 
 //go:embed input.txt
 var input string
 
 func atoi(s string) int {
-        n, err := strconv.Atoi(s)
-        if err != nil {
-                panic(err)
-        }
-        return n
+	n, err := strconv.Atoi(s)
+	if err != nil {
+		panic(err)
+	}
+	return n
 }
 
 func main() {
@@ -26,20 +27,22 @@ func main() {
 		counts[val] += 1
 	}
 
-	mostCommon := []int{0, 0, 0}
+	leastCommon := []int{math.MaxInt, math.MaxInt, math.MaxInt}
 
 	for val, count := range counts {
-		if count > counts[mostCommon[0]] {
-			mostCommon[2] = mostCommon[1]
-			mostCommon[1] = mostCommon[0]
-			mostCommon[0] = val
-		} else if count > counts[mostCommon[1]] {
-			mostCommon[2] = mostCommon[1]
-			mostCommon[1] = val
-		} else if count > counts[mostCommon[2]] {
-			mostCommon[2] = val
+		if leastCommon[0] == math.MaxInt {
+			leastCommon[0] = val
+		} else if count < counts[leastCommon[0]] {
+			leastCommon[2] = leastCommon[1]
+			leastCommon[1] = leastCommon[0]
+			leastCommon[0] = val
+		} else if count < counts[leastCommon[1]] {
+			leastCommon[2] = leastCommon[1]
+			leastCommon[1] = val
+		} else if count < counts[leastCommon[2]] {
+			leastCommon[2] = val
 		}
 	}
 
-	fmt.Printf("%v", mostCommon[0] * mostCommon[1] * mostCommon[2])
+	fmt.Printf("%v", leastCommon[0]*leastCommon[1]*leastCommon[2])
 }
