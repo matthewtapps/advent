@@ -52,6 +52,31 @@ func parseButton(input string) Button {
 	}
 }
 
+func discoverEveryButtonCombinationResult(buttons []Button) []int {
+	seen := make(map[int]bool)
+
+	seen[0] = true
+
+	return discoverEveryButtonCombinationResultRecursive("0", buttons, seen)
+}
+
+func discoverEveryButtonCombinationResultRecursive(currentInput string, buttons []Button, seen map[int]bool) []int {
+	results := []int{}
+	for _, button := range buttons {
+		press := button(currentInput)
+		if seen[atoi(press)] {
+			continue
+		}
+		if len(press) > 4 {
+			continue
+		}
+		seen[atoi(press)] = true
+		results = append(results, atoi(press))
+		results = append(results, discoverEveryButtonCombinationResultRecursive(press, buttons, seen)...)
+	}
+	return results
+}
+
 func main() {
 	inputStrings := strings.Split(strings.TrimSpace(input), " ")
 	buttons := []Button{}
@@ -60,49 +85,11 @@ func main() {
 		buttons = append(buttons, parseButton(button))
 	}
 
-	results := make(map[int][]Button)
-
-	results[0] = []Button{}
-	resultsArray := []int{0}
-
-	for _, firstButton := range buttons {
-		currentResult := "0"
-		firstPress := firstButton(currentResult)
-
-		firstResult := atoi(firstPress)
-
-		if _, exists := results[firstResult]; !exists {
-			results[firstResult] = []Button{firstButton}
-			resultsArray = append(resultsArray, firstResult)
-		}
-
-		for _, secondButton := range buttons {
-			secondPress := secondButton(firstPress)
-
-			secondResult := atoi(secondPress)
-
-			if _, exists := results[secondResult]; !exists {
-				results[secondResult] = []Button{secondButton}
-				resultsArray = append(resultsArray, secondResult)
-			}
-
-			for _, thirdButton := range buttons {
-				thirdPress := thirdButton(secondPress)
-				fmt.Printf("Secondpress: %v, thirdPress: %v\n", secondPress, thirdPress)
-
-				thirdResult := atoi(thirdPress)
-
-				if _, exists := results[thirdResult]; !exists {
-					results[thirdResult] = []Button{thirdButton}
-					resultsArray = append(resultsArray, thirdResult)
-				}
-			}
-		}
-	}
+	results := discoverEveryButtonCombinationResult(buttons)
 
 	sum := 0
 
-	for _, result := range resultsArray {
+	for _, result := range results {
 		sum += result
 	}
 
